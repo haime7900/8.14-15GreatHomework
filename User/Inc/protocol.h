@@ -1,3 +1,9 @@
+#ifndef PROTOCOL_H
+#define PROTOCOL_H
+
+#include "cmsis_os.h"
+#include "can.h"
+
 /* 公共区：消息身份，跟角色无关 */
 #define CMD_ID     0x100U   /* 主板→从板，呼吸灯指令 */
 #define FLOAT_ID   0x200U   /* 从板→主板，呼吸亮度 */
@@ -34,3 +40,5 @@ extern osMessageQueueId_t vofa_tx_queue;
 #else
   #error "请定义 IS_MASTER_BOARD 或 IS_SLAVE_BOARD"
 #endif
+
+#endif /* PROTOCOL_H */

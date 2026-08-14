@@ -45,6 +45,13 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
+osMessageQueueId_t can_rx_queue;
+osMessageQueueId_t breath_cmd_queue;
+osMessageQueueId_t beep_queue;
+#if defined(IS_MASTER_BOARD)
+osMessageQueueId_t uart_rx_queue;
+osMessageQueueId_t vofa_tx_queue;
+#endif
 /* USER CODE END Variables */
 /* Definitions for LEDTask */
 osThreadId_t LEDTaskHandle;
@@ -208,24 +215,21 @@ void CAN_Task(void *argument)
     }
 #if defined(IS_MASTER_BOARD)
     /* 主板：收到从板的 float，转给 VOFA 任务打波 */
-        if (msg.id == FLOAT_ID)
+        if (Msg.id == FLOAT_ID)
         {
             /* 取出 float，组 VOFA 消息放进 vofa_tx_queue */
         }
 #elif defined(IS_SLAVE_BOARD)
         /* 从板：收到主板的呼吸灯指令 */
-        if (msg.id == CMD_ID)
+        if (Msg.id == CMD_ID)
         {
             BreathCmd_t cmd;
-            cmd.on_off    = msg.data[0];
-            cmd.period_ms = (msg.data[1] << 8) | msg.data[2];  //拼好周期
+            cmd.on_off    = Msg.data[0];
+            cmd.period_ms = (Msg.data[1] << 8) | Msg.data[2];  //拼好周期
             osMessageQueuePut(breath_cmd_queue, &cmd, 0, 0);
         }
 #endif
     }
-}
-    osDelay(1);
-  }
   /* USER CODE END CAN_Task */
 }
 
