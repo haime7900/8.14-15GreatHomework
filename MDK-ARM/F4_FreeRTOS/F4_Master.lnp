@@ -39,6 +39,10 @@
 "f4_freertos\port.o"
 "f4_freertos\can_irqhandler.o"
 "f4_freertos\noise_task.o"
+"f4_freertos\beep.o"
+"f4_freertos\led_breath.o"
+"f4_freertos\led_flow.o"
+"f4_freertos\uart_irqhandler.o"
 --strict --scatter "F4_FreeRTOS\F4_Master.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

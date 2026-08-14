@@ -3,7 +3,7 @@
 
 #include "cmsis_os.h"
 #include "can.h"
-
+#include "main.h"
 /* 公共区：消息身份，跟角色无关 */
 #define CMD_ID     0x100U   /* 主板→从板，呼吸灯指令 */
 #define FLOAT_ID   0x200U   /* 从板→主板，呼吸亮度 */

@@ -1,5 +1,7 @@
-#include "Led.h"
+#include "Led_Breath.h"
 #include "math.h"
+#include "main.h"
+#include "tim.h"
 static uint32_t phase, duty;
 static uint16_t step_ms = 20; /* 2000ms / 100 步 */
 static uint8_t breath_on = 0; /* 默认关 */
@@ -26,7 +28,7 @@ uint16_t Led_Breath_GetStepMs(void)
 {
   return step_ms;
 }
-void Init(void)
+void Led_Breath_Init(void)
 {
   /*打开通道*/
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
