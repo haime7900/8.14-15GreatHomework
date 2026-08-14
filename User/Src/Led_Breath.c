@@ -49,3 +49,7 @@ void breath_lights(void)
   __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, duty);
   __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, 1999 - duty);
 }
+float Led_Breath_GetBrightness(void)
+{
+    return breath_on ? (float)duty / 1999.0f : 0.0f;
+}

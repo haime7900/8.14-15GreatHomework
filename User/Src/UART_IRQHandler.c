@@ -1,6 +1,7 @@
 #include "UART_IRQHandler.h"
 #include "cmsis_os.h"
 #include "protocol.h" /* uart_rx_queue */
+#if defined(IS_MASTER_BOARD)
 uint8_t rx_buffer[5] = {0};
 
 void UART_Start_Receive()
@@ -21,3 +22,4 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
         HAL_UARTEx_ReceiveToIdle_IT(&huart1, rx_buffer, 5);      /* 重新收下一帧 */
     }
 }
+#endif /* IS_MASTER_BOARD */
