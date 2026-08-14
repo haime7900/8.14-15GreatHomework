@@ -859,6 +859,11 @@
               <FileType>1</FileType>
               <FilePath>..\User\Src\CAN_IRQHandler.c</FilePath>
             </File>
+            <File>
+              <FileName>Noise_Task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Noise_Task.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -871,6 +876,7 @@
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
       <pArmCC>6180000::V6.18::ARMCLANG</pArmCC>
+      <pCCUsed>6180000::V6.18::ARMCLANG</pCCUsed>
       <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -1718,6 +1724,11 @@
               <FileName>CAN_IRQHandler.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\CAN_IRQHandler.c</FilePath>
+            </File>
+            <File>
+              <FileName>Noise_Task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Noise_Task.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2648,6 +2659,11 @@
               <FileName>CAN_IRQHandler.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\CAN_IRQHandler.c</FilePath>
+            </File>
+            <File>
+              <FileName>Noise_Task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Noise_Task.c</FilePath>
             </File>
           </Files>
         </Group>
