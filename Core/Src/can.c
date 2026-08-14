@@ -21,6 +21,8 @@
 #include "can.h"
 
 /* USER CODE BEGIN 0 */
+#include "protocol.h"
+
 /*扩展帧*/
 #define CAN_EXT_ID_WORD(id)       (((uint32_t)(id) << 3U) | CAN_ID_EXT) //左移3位并扩展帧ID
 #define CAN_EXT_FILTER_HIGH(word) ((uint16_t)((uint32_t)(word) >> 16))  //高16位

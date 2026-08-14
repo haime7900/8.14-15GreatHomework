@@ -1,5 +1,7 @@
 #ifndef LED_BREATH_H
 #define LED_BREATH_H
+#include "stdint.h"
+
 void Led_Breath_SetCmd(uint8_t on_off, uint16_t period_ms);
 void breath_lights();
 uint16_t Led_Breath_GetStepMs(void);

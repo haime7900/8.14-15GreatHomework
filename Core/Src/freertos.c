@@ -26,7 +26,11 @@
 #include "Led_Flow.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "string.h"
+#include "protocol.h"
+#include "Noise_Task.h"
+#include "stdio.h"
+#include "usart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -137,6 +141,10 @@ void MX_FREERTOS_Init(void) {
   can_rx_queue = osMessageQueueNew(16, sizeof(CanMsg_t), NULL);
   breath_cmd_queue = osMessageQueueNew(4, sizeof(BreathCmd_t), NULL);
   beep_queue = osMessageQueueNew(4, sizeof(uint8_t), NULL);
+
+  #if defined(IS_MASTER_BOARD)
+  vofa_tx_queue = osMessageQueueNew(8, sizeof(float), NULL);
+  #endif
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
 
@@ -233,6 +241,10 @@ void CAN_Task(void *argument)
     if (Msg.id == FLOAT_ID)
     {
       /* 取出 float，组 VOFA 消息放进 vofa_tx_queue */
+      float brightness;
+      memcpy(&brightness, Msg.data, sizeof(float));
+      osMessageQueuePut(vofa_tx_queue,&brightness,0,0);
+
     }
 #elif defined(IS_SLAVE_BOARD)
     /* 从板：收到主板的呼吸灯指令 */
@@ -241,6 +253,7 @@ void CAN_Task(void *argument)
       BreathCmd_t cmd;
       cmd.on_off = Msg.data[0];
       cmd.period_ms = (Msg.data[1] << 8) | Msg.data[2]; // 拼好周期
+      
       osMessageQueuePut(breath_cmd_queue, &cmd, 0, 0);
     }
 #endif
@@ -282,9 +295,147 @@ void UART_Task(void *argument)
   /* Infinite loop */
   for (;;)
   {
-    osDelay(1);
+    #if defined(IS_MASTER_BOARD)
+    float brightness;
+    char tx_buffer[32];
+    char log_buffer[64];
+    #endif
+
+    for (;;)
+    {
+    #if defined(IS_MASTER_BOARD)
+        osMessageQueueGet(
+            vofa_tx_queue,
+            &brightness,
+            NULL,
+            osWaitForever
+        );
+        snprintf(tx_buffer, sizeof(tx_buffer), "%.3f\n", brightness);
+        HAL_UART_Transmit(
+        &huart1,
+        (uint8_t *)tx_buffer,
+        strlen(tx_buffer),
+        100
+        );
+
+    #else
+        osDelay(1);
+    #endif
+    }
   }
   /* USER CODE END UART_Task */
+}
+
+void UART_Task(void *argument)
+{
+#if defined(IS_MASTER_BOARD)
+
+    uint8_t frame[5];
+    BreathCmd_t cmd;
+
+    float brightness;
+    char tx_buffer[32];
+    char log_buffer[64];
+
+    osStatus_t rx_status;
+    osStatus_t tx_status;
+
+    for (;;)
+    {
+        /* VOFA → 主板 */
+        rx_status = osMessageQueueGet(
+            uart_rx_queue,
+            frame,
+            NULL,
+            0
+        );
+
+        if ((rx_status == osOK)&&(frame[0] == 0xA5 && frame[4] == 0x5A))
+        {
+            /* 后面填控制指令处理 */
+          
+
+        /* 解析呼吸灯参数 */
+        cmd.on_off = frame[1];
+        cmd.period_ms = (frame[2] << 8) | frame[3];
+
+        /* 保存主板当前呼吸灯参数，后面用于 Log */
+        current_breath_cmd = cmd;
+
+        snprintf(
+        log_buffer,
+        sizeof(log_buffer),
+        "Breath %s period=%ums\n",
+        current_breath_cmd.on_off ? "ON" : "OFF",
+        current_breath_cmd.period_ms
+        );
+
+        HAL_UART_Transmit(
+        &huart1,
+        (uint8_t *)log_buffer,
+        strlen(log_buffer),
+        100
+        );
+
+        /* 主板自己执行呼吸灯命令 */
+        osMessageQueuePut(
+            breath_cmd_queue,
+            &cmd,
+            0,
+            0
+        );
+
+        /* 把相同命令通过 CAN 发给从板 */
+        uint8_t TxData[8];
+
+        TxData[0] = cmd.on_off;
+        TxData[1] = (uint8_t)(cmd.period_ms >> 8);
+        TxData[2] = (uint8_t)(cmd.period_ms & 0xFF);
+
+        CAN_TxHeaderTypeDef TxHeader;
+        uint32_t TxMailbox;
+
+        TxHeader.StdId = CMD_ID;
+        TxHeader.ExtId = 0;
+        TxHeader.IDE = CAN_ID_STD;
+        TxHeader.RTR = CAN_RTR_DATA;
+        TxHeader.DLC = 8;
+        TxHeader.TransmitGlobalTime = DISABLE;
+
+        HAL_CAN_AddTxMessage(
+            &hcan1,
+            &TxHeader,
+            TxData,
+            &TxMailbox
+        );
+        }
+
+        /* 主板 → VOFA */
+        tx_status = osMessageQueueGet(
+            vofa_tx_queue,
+            &brightness,
+            NULL,
+            0
+        );
+
+        if (tx_status == osOK)
+        {
+            /* 后面填 brightness 发送 */
+          
+        snprintf(tx_buffer, sizeof(tx_buffer), "%.3f\n", brightness);
+        HAL_UART_Transmit(
+        &huart1,
+        (uint8_t *)tx_buffer,
+        strlen(tx_buffer),
+        100
+        );
+        
+        }
+
+        osDelay(1);
+    }
+
+#endif
 }
 
 /* USER CODE BEGIN Header_Breath_Task */
