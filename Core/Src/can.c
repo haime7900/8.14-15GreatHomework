@@ -19,7 +19,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "can.h"
-#include "protocol.h"
+
 /* USER CODE BEGIN 0 */
 /*扩展帧*/
 #define CAN_EXT_ID_WORD(id)       (((uint32_t)(id) << 3U) | CAN_ID_EXT) //左移3位并扩展帧ID

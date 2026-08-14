@@ -22,8 +22,8 @@
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
-#include "protocol.h"   /*主从板之间的通信协议*/
-#include "Noise_Task.h" /*以500HZ发噪音CAN消息*/
+#include "Led_Breath.h"
+#include "Led_Flow.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -57,37 +57,44 @@ osMessageQueueId_t vofa_tx_queue;
 /* Definitions for LEDTask */
 osThreadId_t LEDTaskHandle;
 const osThreadAttr_t LEDTask_attributes = {
-    .name = "LEDTask",
-    .stack_size = 128 * 4,
-    .priority = (osPriority_t)osPriorityNormal,
+  .name = "LEDTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for buzzerTask */
 osThreadId_t buzzerTaskHandle;
 const osThreadAttr_t buzzerTask_attributes = {
-    .name = "buzzerTask",
-    .stack_size = 128 * 4,
-    .priority = (osPriority_t)osPriorityLow,
+  .name = "buzzerTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for CANTask */
 osThreadId_t CANTaskHandle;
 const osThreadAttr_t CANTask_attributes = {
-    .name = "CANTask",
-    .stack_size = 128 * 4,
-    .priority = (osPriority_t)osPriorityLow,
+  .name = "CANTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for NoiseTask */
 osThreadId_t NoiseTaskHandle;
 const osThreadAttr_t NoiseTask_attributes = {
-    .name = "NoiseTask",
-    .stack_size = 128 * 4,
-    .priority = (osPriority_t)osPriorityLow,
+  .name = "NoiseTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for UARTTask */
 osThreadId_t UARTTaskHandle;
 const osThreadAttr_t UARTTask_attributes = {
-    .name = "UARTTask",
-    .stack_size = 128 * 4,
-    .priority = (osPriority_t)osPriorityLow,
+  .name = "UARTTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
+/* Definitions for BreathTask */
+osThreadId_t BreathTaskHandle;
+const osThreadAttr_t BreathTask_attributes = {
+  .name = "BreathTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
 };
 
 /* Private function prototypes -----------------------------------------------*/
@@ -100,16 +107,16 @@ void buzzer_Task(void *argument);
 void CAN_Task(void *argument);
 void Noise_Task(void *argument);
 void UART_Task(void *argument);
+void Breath_Task(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /**
- * @brief  FreeRTOS initialization
- * @param  None
- * @retval None
- */
-void MX_FREERTOS_Init(void)
-{
+  * @brief  FreeRTOS initialization
+  * @param  None
+  * @retval None
+  */
+void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
 
   /* USER CODE END Init */
@@ -149,6 +156,9 @@ void MX_FREERTOS_Init(void)
   /* creation of UARTTask */
   UARTTaskHandle = osThreadNew(UART_Task, NULL, &UARTTask_attributes);
 
+  /* creation of BreathTask */
+  BreathTaskHandle = osThreadNew(Breath_Task, NULL, &BreathTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -156,6 +166,7 @@ void MX_FREERTOS_Init(void)
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
   /* USER CODE END RTOS_EVENTS */
+
 }
 
 /* USER CODE BEGIN Header_LED_Task */
@@ -168,11 +179,13 @@ void MX_FREERTOS_Init(void)
 void LED_Task(void *argument)
 {
   /* USER CODE BEGIN LED_Task */
-  uint32_t last_wake = osKernelGetTickCount(); /* 必须初始化 */
+  uint32_t last = osKernelGetTickCount(); /* 必须初始化 */
   /* Infinite loop */
   for (;;)
   {
-    osDelay(1);
+    last+=100;
+    osDelayUntil(last);
+    running_lights();
   }
   /* USER CODE END LED_Task */
 }
@@ -245,12 +258,12 @@ void CAN_Task(void *argument)
 void Noise_Task(void *argument)
 {
   /* USER CODE BEGIN Noise_Task */
-  uint32_t last_wake = osKernelGetTickCount(); /* 必须初始化 */
+  uint32_t last= osKernelGetTickCount(); /* 必须初始化 */
   /* Infinite loop */
   for (;;)
   {
-    last_wake+=2;
-    osDelayUntil(last_wake);
+    last+=2;
+    osDelayUntil(last);
     noise_task();
   }
   /* USER CODE END Noise_Task */
@@ -274,7 +287,29 @@ void UART_Task(void *argument)
   /* USER CODE END UART_Task */
 }
 
+/* USER CODE BEGIN Header_Breath_Task */
+/**
+* @brief Function implementing the BreathTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_Breath_Task */
+void Breath_Task(void *argument)
+{
+  /* USER CODE BEGIN Breath_Task */
+  uint32_t last = osKernelGetTickCount();
+  /* Infinite loop */
+  for(;;)
+  {
+    last+=Led_Breath_GetStepMs();//每一次读取新的周期时间
+    osDelayUntil(last);
+    breath_lights();
+  }
+  /* USER CODE END Breath_Task */
+}
+
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
 
 /* USER CODE END Application */
+
