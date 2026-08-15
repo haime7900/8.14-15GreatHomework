@@ -41,7 +41,8 @@ f4_freertos/freertos.o: ..\Core\Src\freertos.c \
   ..\Drivers\STM32F4xx_HAL_Driver\Inc\stm32f4xx_hal_uart.h \
   ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os.h \
   ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os2.h \
-  ..\User\Inc\Led_Breath.h ..\User\Inc\Led_Flow.h \
+  ..\User\Inc\Led_Breath.h ..\User\Inc\Led_Flow.h ..\User\Inc\Beep.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h ..\User\Inc\protocol.h \
   ..\Core\Inc\can.h ..\User\Inc\Noise_Task.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdio.h ..\Core\Inc\usart.h
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdio.h ..\Core\Inc\usart.h \
+  ..\User\Inc\UART_IRQHandler.h

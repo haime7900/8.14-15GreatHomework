@@ -1,4 +1,4 @@
-#include"Led_Breath.h"
+#include "Led_Breath.h"
 #include "math.h"
 #include "tim.h"
 static uint32_t phase, duty;
@@ -18,6 +18,7 @@ void Led_Breath_SetCmd(uint8_t on_off, uint16_t period_ms)
   if (!breath_on)
   {
     /* 关：立刻把两路占空比清零，不等 Tick */
+    duty = 0;
     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);
     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, 0);
   }
@@ -27,7 +28,18 @@ uint16_t Led_Breath_GetStepMs(void)
 {
   return step_ms;
 }
-void Init(void)
+
+float Led_Breath_GetBrightness(void)
+{
+  if (!breath_on)
+  {
+    return 0.0f;
+  }
+
+  return (float)duty / 1999.0f;
+}
+
+void Led_Breath_Init(void)
 {
   /*打开通道*/
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);

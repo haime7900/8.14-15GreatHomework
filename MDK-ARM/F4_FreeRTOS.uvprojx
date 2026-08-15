@@ -11,6 +11,7 @@
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
       <pArmCC>6180000::V6.18::ARMCLANG</pArmCC>
+      <pCCUsed>6180000::V6.18::ARMCLANG</pCCUsed>
       <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -865,6 +866,11 @@
               <FilePath>..\User\Src\Noise_Task.c</FilePath>
             </File>
             <File>
+              <FileName>Beep.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Beep.c</FilePath>
+            </File>
+            <File>
               <FileName>Led_Breath.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Breath.c</FilePath>
@@ -873,6 +879,11 @@
               <FileName>Led_Flow.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Flow.c</FilePath>
+            </File>
+            <File>
+              <FileName>UART_IRQHandler.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\UART_IRQHandler.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -924,7 +935,7 @@
             <NotGenerated>0</NotGenerated>
             <InvalidFlash>1</InvalidFlash>
           </TargetStatus>
-          <OutputDirectory>F4_FreeRTOS\</OutputDirectory>
+          <OutputDirectory>F4_FreeRTOS\Master_Board\</OutputDirectory>
           <OutputName>F4_Master</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
@@ -1741,6 +1752,11 @@
               <FilePath>..\User\Src\Noise_Task.c</FilePath>
             </File>
             <File>
+              <FileName>Beep.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Beep.c</FilePath>
+            </File>
+            <File>
               <FileName>Led_Breath.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Breath.c</FilePath>
@@ -1749,6 +1765,11 @@
               <FileName>Led_Flow.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Flow.c</FilePath>
+            </File>
+            <File>
+              <FileName>UART_IRQHandler.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\UART_IRQHandler.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1869,7 +1890,7 @@
             <NotGenerated>0</NotGenerated>
             <InvalidFlash>1</InvalidFlash>
           </TargetStatus>
-          <OutputDirectory>F4_FreeRTOS\</OutputDirectory>
+          <OutputDirectory>F4_FreeRTOS\Slave_Board\</OutputDirectory>
           <OutputName>F4_Slave</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
@@ -2686,6 +2707,11 @@
               <FilePath>..\User\Src\Noise_Task.c</FilePath>
             </File>
             <File>
+              <FileName>Beep.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\Beep.c</FilePath>
+            </File>
+            <File>
               <FileName>Led_Breath.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Breath.c</FilePath>
@@ -2694,6 +2720,11 @@
               <FileName>Led_Flow.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Src\Led_Flow.c</FilePath>
+            </File>
+            <File>
+              <FileName>UART_IRQHandler.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Src\UART_IRQHandler.c</FilePath>
             </File>
           </Files>
         </Group>

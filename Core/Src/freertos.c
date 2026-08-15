@@ -24,6 +24,7 @@
 #include "cmsis_os.h"
 #include "Led_Breath.h"
 #include "Led_Flow.h"
+#include "Beep.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "string.h"
@@ -31,6 +32,7 @@
 #include "Noise_Task.h"
 #include "stdio.h"
 #include "usart.h"
+#include "UART_IRQHandler.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -56,6 +58,7 @@ osMessageQueueId_t beep_queue;
 #if defined(IS_MASTER_BOARD)
 osMessageQueueId_t uart_rx_queue;
 osMessageQueueId_t vofa_tx_queue;
+static BreathCmd_t current_breath_cmd;
 #endif
 /* USER CODE END Variables */
 /* Definitions for LEDTask */
@@ -90,7 +93,7 @@ const osThreadAttr_t NoiseTask_attributes = {
 osThreadId_t UARTTaskHandle;
 const osThreadAttr_t UARTTask_attributes = {
   .name = "UARTTask",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for BreathTask */
@@ -100,6 +103,14 @@ const osThreadAttr_t BreathTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+#if defined(IS_SLAVE_BOARD)
+osThreadId_t FloatTaskHandle;
+const osThreadAttr_t FloatTask_attributes = {
+  .name = "FloatTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
+#endif
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -112,6 +123,9 @@ void CAN_Task(void *argument);
 void Noise_Task(void *argument);
 void UART_Task(void *argument);
 void Breath_Task(void *argument);
+#if defined(IS_SLAVE_BOARD)
+void Float_Task(void *argument);
+#endif
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -144,6 +158,7 @@ void MX_FREERTOS_Init(void) {
 
   #if defined(IS_MASTER_BOARD)
   vofa_tx_queue = osMessageQueueNew(8, sizeof(float), NULL);
+  uart_rx_queue = osMessageQueueNew(64, sizeof(uint8_t[5]), NULL);
   #endif
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
@@ -162,10 +177,16 @@ void MX_FREERTOS_Init(void) {
   NoiseTaskHandle = osThreadNew(Noise_Task, NULL, &NoiseTask_attributes);
 
   /* creation of UARTTask */
+#if defined(IS_MASTER_BOARD)
   UARTTaskHandle = osThreadNew(UART_Task, NULL, &UARTTask_attributes);
+#endif
 
   /* creation of BreathTask */
   BreathTaskHandle = osThreadNew(Breath_Task, NULL, &BreathTask_attributes);
+
+#if defined(IS_SLAVE_BOARD)
+  FloatTaskHandle = osThreadNew(Float_Task, NULL, &FloatTask_attributes);
+#endif
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -207,11 +228,17 @@ void LED_Task(void *argument)
 /* USER CODE END Header_buzzer_Task */
 void buzzer_Task(void *argument)
 {
+  uint8_t count;
   /* USER CODE BEGIN buzzer_Task */
   /* Infinite loop */
   for (;;)
   {
-    osDelay(1);
+    osMessageQueueGet(beep_queue, &count, 0, osWaitForever);
+    if (!count)
+      continue;
+    if (count > 20)
+      count = 20;
+    Beep(count);
   }
   /* USER CODE END buzzer_Task */
 }
@@ -291,43 +318,6 @@ void Noise_Task(void *argument)
 /* USER CODE END Header_UART_Task */
 void UART_Task(void *argument)
 {
-  /* USER CODE BEGIN UART_Task */
-  /* Infinite loop */
-  for (;;)
-  {
-    #if defined(IS_MASTER_BOARD)
-    float brightness;
-    char tx_buffer[32];
-    char log_buffer[64];
-    #endif
-
-    for (;;)
-    {
-    #if defined(IS_MASTER_BOARD)
-        osMessageQueueGet(
-            vofa_tx_queue,
-            &brightness,
-            NULL,
-            osWaitForever
-        );
-        snprintf(tx_buffer, sizeof(tx_buffer), "%.3f\n", brightness);
-        HAL_UART_Transmit(
-        &huart1,
-        (uint8_t *)tx_buffer,
-        strlen(tx_buffer),
-        100
-        );
-
-    #else
-        osDelay(1);
-    #endif
-    }
-  }
-  /* USER CODE END UART_Task */
-}
-
-void UART_Task(void *argument)
-{
 #if defined(IS_MASTER_BOARD)
 
     uint8_t frame[5];
@@ -339,6 +329,8 @@ void UART_Task(void *argument)
 
     osStatus_t rx_status;
     osStatus_t tx_status;
+
+    UART_Start_Receive();
 
     for (;;)
     {
@@ -399,7 +391,7 @@ void UART_Task(void *argument)
         TxHeader.ExtId = 0;
         TxHeader.IDE = CAN_ID_STD;
         TxHeader.RTR = CAN_RTR_DATA;
-        TxHeader.DLC = 8;
+        TxHeader.DLC = 3;
         TxHeader.TransmitGlobalTime = DISABLE;
 
         HAL_CAN_AddTxMessage(
@@ -449,15 +441,50 @@ void Breath_Task(void *argument)
 {
   /* USER CODE BEGIN Breath_Task */
   uint32_t last = osKernelGetTickCount();
+  BreathCmd_t cmd;
+  osStatus_t rx_status;
+  Led_Breath_Init();
   /* Infinite loop */
   for(;;)
   {
-    last+=Led_Breath_GetStepMs();//每一次读取新的周期时间
+    last+=Led_Breath_GetStepMs();    //每一次读取新的周期时间
     osDelayUntil(last);
+    rx_status = osMessageQueueGet(breath_cmd_queue, &cmd, 0, 0);
+    if (rx_status == osOK)
+    {
+      Led_Breath_SetCmd(cmd.on_off, cmd.period_ms);
+    }
     breath_lights();
   }
   /* USER CODE END Breath_Task */
 }
+
+#if defined(IS_SLAVE_BOARD)
+void Float_Task(void *argument)
+{
+  uint32_t last = osKernelGetTickCount();
+  CAN_TxHeaderTypeDef tx_header = {0};
+  uint8_t tx_data[8] = {0};
+  uint32_t tx_mailbox;
+
+  tx_header.StdId = FLOAT_ID;
+  tx_header.ExtId = 0;
+  tx_header.IDE = CAN_ID_STD;
+  tx_header.RTR = CAN_RTR_DATA;
+  tx_header.DLC = sizeof(float);
+  tx_header.TransmitGlobalTime = DISABLE;
+
+  for (;;)
+  {
+    last += pdMS_TO_TICKS(10U);
+    osDelayUntil(last);
+
+    float brightness = Led_Breath_GetBrightness();
+    memcpy(tx_data, &brightness, sizeof(brightness));
+    (void)HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &tx_mailbox);
+  }
+}
+#endif
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
