@@ -94,7 +94,7 @@ const osThreadAttr_t NoiseTask_attributes = {
 osThreadId_t UARTTaskHandle;
 const osThreadAttr_t UARTTask_attributes = {
     .name = "UARTTask",
-    .stack_size = 128 * 4,
+    .stack_size = 512 * 4,
     .priority = (osPriority_t)osPriorityLow,
 };
 /* Definitions for BreathTask */
@@ -176,7 +176,7 @@ void MX_FREERTOS_Init(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
 #if defined(IS_SLAVE_BOARD)
-  osThreadNew(Float_Task, NULL, NULL);
+  osThreadNew(Float_Task, NULL, &(osThreadAttr_t){ .name="FloatTask", .stack_size=256*4, .priority=osPriorityNormal });
 #endif
   /* USER CODE END RTOS_THREADS */
 

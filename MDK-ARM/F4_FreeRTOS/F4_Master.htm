@@ -3,7 +3,7 @@
 <title>Static Call Graph - [F4_FreeRTOS\F4_Master.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image F4_FreeRTOS\F4_Master.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Fri Aug 14 21:46:23 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6230001: Last Updated: Sat Aug 15 09:57:42 2026
 <BR><P>
 <H3>Maximum Stack Usage =        388 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1239,7 +1239,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_CAN_IRQHandler
 </UL>
 
-<P><STRONG><a name="[d9]"></a>HAL_CAN_RxFifo0MsgPendingCallback</STRONG> (Thumb, 114 bytes, Stack size 16 bytes, can_irqhandler.o(.text.HAL_CAN_RxFifo0MsgPendingCallback))
+<P><STRONG><a name="[d9]"></a>HAL_CAN_RxFifo0MsgPendingCallback</STRONG> (Thumb, 146 bytes, Stack size 16 bytes, can_irqhandler.o(.text.HAL_CAN_RxFifo0MsgPendingCallback))
 <BR><BR>[Stack]<UL><LI>Max Depth = 212<LI>Call Chain = HAL_CAN_RxFifo0MsgPendingCallback &rArr; osMessageQueuePut &rArr; xQueueGenericSendFromISR &rArr; prvCopyDataToQueue &rArr; xTaskPriorityDisinherit &rArr; vListInsertEnd
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_CAN_GetRxMessage

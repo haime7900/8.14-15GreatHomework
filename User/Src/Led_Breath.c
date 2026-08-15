@@ -47,7 +47,7 @@ void breath_lights(void)
   phase = (phase + 1) % 100; /*默认一百步*/
   duty = (uint16_t)((1.0f - cosf(2 * 3.14159f * phase / 100)) * 0.5f * 1999.0f);
   __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, duty);
-  __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, 1999 - duty);
+  __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, duty);
 }
 float Led_Breath_GetBrightness(void)
 {
